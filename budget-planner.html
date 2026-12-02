@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinTrack - My Budget Planner</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="budget-planner.css"></head>
+<body><div class="app">
+<aside class="side" id="side">
+  <div class="brand"><span class="logo"><i data-i="wallet" data-s="19"></i></span>FinTrack</div>
+  <button class="nav active" data-view="dashboard"><i data-i="dashboard"></i>Dashboard</button>
+  <button class="nav" data-view="transactions"><i data-i="swap"></i>Transactions</button>
+  <button class="nav" data-view="planning"><i data-i="target"></i>Budget &amp; Goals</button>
+  <button class="nav" data-view="settings"><i data-i="settings"></i>Settings</button>
+  <div class="side-foot"><button class="theme-pill" id="themeBtn" aria-label="Switch theme"><span class="t-sun"><i data-i="sun"></i></span><span class="t-moon"><i data-i="moon"></i></span></button></div>
+</aside>
+<div class="shell">
+<header class="topbar">
+  <button class="iconbtn menu" id="menuBtn" aria-label="Open menu"><i data-i="menu"></i></button>
+  <label class="search"><i data-i="search"></i><input id="fSearch" type="text" placeholder="Search transactions..." aria-label="Search transactions" autocomplete="off"></label>
+  <button class="avatar" id="avatar" data-goto="settings" aria-label="Profile settings" style="border-radius:50%">A</button>
+</header>
+<main class="main">
+
+<section class="view active" id="view-dashboard">
+  <div class="page-head"><div><h1 id="welcome">Welcome back!</h1><p>It is the best time to manage your finances</p></div>
+    <div class="actions"><input class="fld monthpick" type="month" id="month" aria-label="Month"><button class="btn" data-act="addtx"><i data-i="plus"></i>Add transaction</button></div></div>
+  <div id="budgetAlert"></div>
+  <div class="fcards">
+    <div class="fcard"><h3>Total balance</h3><button class="go" data-goto="transactions" aria-label="Open transactions"><i data-i="arrow"></i></button><div class="amt" id="cBal">₹0</div><div class="sub" id="tBal"></div></div>
+    <div class="fcard"><h3>Income</h3><button class="go" data-goto="transactions" aria-label="Open transactions"><i data-i="arrow"></i></button><div class="amt" id="cInc">₹0</div><div class="sub" id="tInc"></div></div>
+    <div class="fcard"><h3>Expense</h3><button class="go" data-goto="transactions" aria-label="Open transactions"><i data-i="arrow"></i></button><div class="amt" id="cExp">₹0</div><div class="sub" id="tExp"></div></div>
+    <div class="fcard"><h3>Total savings</h3><button class="go" data-goto="planning" aria-label="Open goals"><i data-i="arrow"></i></button><div class="amt" id="cSav">₹0</div><div class="sub" id="tSav"></div></div>
+  </div>
+  <div class="flow">
+    <div class="card"><div class="card-h"><h2>Money flow</h2><div class="actions"><div class="legend2"><span><i style="background:var(--pri)"></i>Income</span><span><i style="background:var(--pri2)"></i>Expense</span></div>
+      <div class="seg" id="flowSeg"><button class="on" data-n="6">6 months</button><button data-n="12">12 months</button></div></div></div><div class="chart" style="height:280px"><canvas id="barChart"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2>Budget</h2><span class="tag" id="monthTag"></span></div>
+      <div id="pieEmpty"></div>
+      <div class="donut" id="donutBox"><div class="donut-wrap"><canvas id="pieChart"></canvas><div class="donut-c"><small>Total for month</small><b id="donutTotal">₹0</b></div></div><div class="dleg" id="donutLegend"></div></div>
+      <div class="meter" id="dashBudget"></div></div>
+  </div>
+  <div class="low">
+    <div class="card"><div class="card-h"><h2>Recent transactions</h2><button class="btn alt sm" data-goto="transactions">See all</button></div><div id="recent"></div></div>
+    <div class="card"><div class="card-h"><h2>Saving goals</h2><button class="btn alt sm" data-goto="planning">Manage</button></div><div id="dashGoals"></div></div>
+  </div>
+</section>
+
+<section class="view" id="view-transactions">
+  <div class="page-head"><div><h1>Transactions</h1><p id="count">Your complete history.</p></div><div class="actions"><button class="btn line" id="csvBtn"><i data-i="download"></i>Export CSV</button><button class="btn" data-act="addtx"><i data-i="plus"></i>Add transaction</button></div></div>
+  <div class="card">
+    <div class="fbar"><div><label class="f" for="fType">Type</label><select id="fType"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+      <div><label class="f" for="fCat">Category</label><select id="fCat"></select></div>
+      <div><label class="f" for="fFrom">From</label><input id="fFrom" type="date"></div>
+      <div><label class="f" for="fTo">To</label><input id="fTo" type="date"></div>
+      <div style="align-self:end"><button class="btn line" id="fClear" style="width:100%">Clear filters</button></div></div>
+    <div class="sumbar" id="txSummary"></div>
+    <table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="r">Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <div id="emptyRows"></div><div id="moreWrap"></div></div>
+</section>
+
+<section class="view" id="view-planning">
+  <div class="page-head"><div><h1>Budget &amp; goals</h1><p>Set a spending limit and track what you are saving for.</p></div></div>
+  <div class="grid2">
+    <div><section class="card"><h2 style="margin-bottom:14px">Monthly spending limit</h2>
+      <form id="budgetForm" class="form" style="grid-template-columns:1fr auto;align-items:end"><div><label class="f" for="bAmount">Budget for expenses (₹ per month)</label><input id="bAmount" type="number" min="0" step="0.01" placeholder="e.g. 45000"></div><button class="btn">Save</button></form>
+      <p class="err" id="bErr" role="alert"></p><p class="hint">Enter 0 to remove the limit. You will be warned at 80% and when you go over.</p><div id="budgetMeter"></div></section>
+      <section class="card"><h2 style="margin-bottom:6px">Spending by category</h2><p class="hint" id="catHint"></p><div id="catBars"></div></section></div>
+    <section class="card"><div class="card-h"><h2>Savings goals</h2><button class="btn sm" data-act="newgoal"><i data-i="plus" data-s="16"></i>New goal</button></div><div id="goalList"></div></section>
+  </div>
+</section>
+
+<section class="view" id="view-settings">
+  <div class="page-head"><div><h1>Settings</h1><p>Profile, data and backups.</p></div></div>
+  <div class="grid2">
+    <div><section class="card"><h2 style="margin-bottom:14px">Profile</h2><form id="nameForm" class="form"><div><label class="f" for="uName">Your name</label><input id="uName" type="text" maxlength="30" placeholder="e.g. Aarav"></div><div style="align-self:end"><button class="btn">Save</button></div></form></section>
+      <section class="card"><h2 style="margin-bottom:6px">Backup &amp; restore</h2><p class="hint">Download all transactions, budget and goals as a JSON file, or load a previous backup.</p><div class="actions"><button class="btn" id="backupBtn"><i data-i="download"></i>Download backup</button><button class="btn alt" id="restoreBtn"><i data-i="upload"></i>Restore</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div></section></div>
+    <div><section class="card"><h2 style="margin-bottom:6px">Sample data</h2><p class="hint">Load a realistic demo (6 months of transactions, a budget and 3 goals). Replaces your current data.</p><button class="btn alt" id="sampleBtn"><i data-i="sparkle"></i>Load sample data</button></section>
+      <section class="card"><h2 style="margin-bottom:6px">Danger zone</h2><p class="hint">Removes every transaction, the budget and all goals. This cannot be undone.</p><button class="btn del" id="wipeBtn">Delete all data</button></section></div>
+  </div>
+</section>
+</main></div></div>
+
+<dialog class="modal" id="txModal"><form id="txForm" novalidate>
+  <div class="modal-h"><h2 id="formTitle">Add transaction</h2><button type="button" class="tool" data-close aria-label="Close"><i data-i="x"></i></button></div>
+  <div class="form">
+    <div class="full"><div class="seg" id="tTypeSeg" style="width:100%"><label style="flex:1;justify-content:center"><input type="radio" name="tType" value="expense" checked>Expense</label><label style="flex:1;justify-content:center"><input type="radio" name="tType" value="income">Income</label></div></div>
+    <div class="full"><label class="f" for="tTitle">Description</label><input id="tTitle" type="text" maxlength="50" placeholder="e.g. Grocery shopping" autocomplete="off"></div>
+    <div><label class="f" for="tAmount">Amount (₹)</label><input id="tAmount" type="number" step="0.01" min="0" placeholder="0.00"></div>
+    <div><label class="f" for="tDate">Date</label><input id="tDate" type="date"></div>
+    <div class="full"><label class="f" for="tCat">Category</label><select id="tCat"></select></div>
+  </div>
+  <p class="err" id="tErr" role="alert"></p>
+  <div class="modal-f"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="tSubmit">Add</button></div>
+</form></dialog>
+<dialog class="modal" id="goalModal"><form id="goalForm" novalidate>
+  <div class="modal-h"><h2 id="goalTitle">New savings goal</h2><button type="button" class="tool" data-close aria-label="Close"><i data-i="x"></i></button></div>
+  <div class="form"><div class="full"><label class="f" for="gName">Goal name</label><input id="gName" type="text" maxlength="40" placeholder="e.g. New laptop" autocomplete="off"></div>
+    <div><label class="f" for="gTarget">Target (₹)</label><input id="gTarget" type="number" min="0" step="0.01"></div><div><label class="f" for="gSaved">Saved so far (₹)</label><input id="gSaved" type="number" min="0" step="0.01"></div></div>
+  <p class="err" id="gErr" role="alert"></p><div class="modal-f"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="gSubmit">Save goal</button></div>
+</form></dialog>
+<dialog class="modal" id="fundModal"><form id="fundForm" novalidate>
+  <div class="modal-h"><h2 id="fundTitle">Add money</h2><button type="button" class="tool" data-close aria-label="Close"><i data-i="x"></i></button></div>
+  <label class="f" for="fAmount">Amount to add (₹)</label><input id="fAmount" type="number" min="0" step="0.01" placeholder="0.00">
+  <p class="err" id="fErr" role="alert"></p><div class="modal-f"><button type="button" class="btn line" data-close>Cancel</button><button class="btn">Add to goal</button></div>
+</form></dialog>
+<script src="chart.umd.js"></script><script src="common.js"></script><script src="budget-planner.js"></script>
+</body></html>
